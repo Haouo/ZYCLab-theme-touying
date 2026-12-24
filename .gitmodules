@@ -1,3 +1,3 @@
 [submodule "lit-manage"]
 	path = lit-manage
-	url = ../lit-manage
+	url = https://github.com/Haouo/lit-manage-typst.git
