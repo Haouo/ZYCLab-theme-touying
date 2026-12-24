@@ -1,0 +1,40 @@
+#import "@preview/touying:0.8.1": *
+#import "../lib.typ": *
+
+#show: zyclab-theme.with(
+  config-info(title: [資料整合進度], subtitle: [Fish acute toxicity],
+    author: [ZYCLab], date: datetime.today()),
+  config-common(handout: "handout" in sys.inputs),
+)
+
+#title-slide()
+= Evidence integration
+== 哪些欄位決定兩筆觀察是否可比較？
+
+#panels(
+  callout(title: [Exposure])[物種、暴露時間與試驗介質],
+  callout(title: [Endpoint])[終點定義、濃度單位與測量方式],
+)
+#pause
+#question[同一份研究被不同資料庫收錄時，如何保留原始出處？]
+#speaker-note[請組員分享一組疑似重複的紀錄。]
+
+#figure-slide(
+  grid(columns: (auto, auto, auto, auto, auto), gutter: 12pt, align: horizon,
+    callout[Raw records], [→], callout[Unit checks], [→], callout[Review queue]),
+  title: [保留原始紀錄，另外儲存每次轉換的依據],
+  caption: [Proposed review workflow],
+)
+
+#slide(title: [Next steps], composer: (1fr, 1fr))[
+  *資料整理*
+
+  - 核對來源
+  - 標記缺值
+][
+  *人工審查*
+
+  - 建立抽樣清單
+  - 確認例外規則
+]
+#ending-slide(title: [Discussion])

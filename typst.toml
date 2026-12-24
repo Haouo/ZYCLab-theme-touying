@@ -1,0 +1,6 @@
+[package]
+name = "zyclab-touying"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["ZYCLab"]
+description = "ZYCLab scientific presentations for Touying 0.8.1."

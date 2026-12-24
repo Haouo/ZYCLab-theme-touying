@@ -1,0 +1,18 @@
+# Synthetic records for testing, not published papers.
+chang:
+  type: article
+  title:
+    value: "What changes in a well when the response is heterogeneous?"
+    short: "Within-well variability"
+  author:
+    - "Chang, Alex"
+    - "Lin, Bea"
+    - "Wu, Chris"
+  date: 2026
+  parent:
+    type: periodical
+    title: "Demo Journal"
+unused:
+  type: book
+  title: "This record should not appear in the reference list"
+  date: 2024
