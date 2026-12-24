@@ -4,7 +4,10 @@
 #show: zyclab-theme.with(
   config-info(title: [資料整合進度], subtitle: [Fish acute toxicity],
     author: [ZYCLab], date: datetime.today()),
-  config-common(handout: "handout" in sys.inputs),
+  config-common(
+    handout: "handout" in sys.inputs,
+    show-notes-on-second-screen: if "notes" in sys.inputs { right } else { none },
+  ),
 )
 
 #title-slide()

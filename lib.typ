@@ -1,42 +1,56 @@
-#import "@preview/touying:0.8.1": *
-#import "theme/design.typ": *
+/// ZYCLab presentation layouts and scientific components for Touying 0.8.1.
+
+#import "@preview/touying:0.8.1": config-colors, config-common, config-methods, config-page, config-store, themes, touying-slides, utils
+#import "theme/design.typ": content-margin, footer-descent, palette, styles
 #import "theme/frame.typ": lab-frame
-#import "theme/slides.typ" as layouts
-#import "theme/components.typ" as widgets
+#import "theme/slides.typ": auto-section
+#import "theme/slides.typ": slide, title-slide, section-slide, ending-slide, figure-slide, comparison-slide, equation-slide, references-slide
+#import "theme/components.typ": panel, panels, definitions, callout, finding, question, limitation
 
-// Explicit public surface. Import Touying separately for its own API.
-#let slide = layouts.slide
-#let title-slide = layouts.title-slide
-#let section-slide = layouts.section-slide
-#let ending-slide = layouts.ending-slide
-#let figure-slide = layouts.figure-slide
-#let comparison-slide = layouts.comparison-slide
-#let equation-slide = layouts.equation-slide
-#let references-slide = layouts.references-slide
-#let panel = widgets.panel
-#let panels = widgets.panels
-#let definitions = widgets.definitions
-#let callout = widgets.callout
-#let finding = widgets.finding
-#let question = widgets.question
-#let limitation = widgets.limitation
-
-#let zyclab-theme(aspect-ratio: "16-9", dark: false, progress: false, numbers: true,
-  fonts: ("Inter", "PingFang TC"), ..args, body) = {
-  let c = palette(dark)
+/// Apply the ZYCLab theme as a show rule.
+/// - aspect-ratio (str): A Touying aspect ratio such as `"16-9"` or `"4-3"`.
+/// - dark (bool): Use the dark page and frame palette.
+/// - progress (bool): Show progress in footers without a source.
+/// - numbers (bool): Show the current and last slide numbers.
+/// - fonts (array, str): Font families in fallback order.
+/// - configs (arguments): Touying config dictionaries applied after the theme defaults.
+/// - body (content): The deck processed by Touying.
+/// -> content
+#let zyclab-theme(
+  aspect-ratio: "16-9",
+  dark: false,
+  progress: false,
+  numbers: true,
+  fonts: ("Inter", "PingFang TC"),
+  ..configs,
+  body,
+) = {
+  let colors = palette(dark)
   show: touying-slides.with(
-    config-page(..utils.page-args-from-aspect-ratio(aspect-ratio),
-      margin: (x: margin, top: 32pt, bottom: 40pt), footer-descent: 7pt,
-      fill: c.paper, background: lab-frame(dark: dark)),
-    config-common(slide-fn: slide, new-section-slide-fn: layouts.auto-section,
-      receive-body-for-new-section-slide-fn: true, zero-margin-footer: false,
-      notes-fn: themes.simple.notes),
-    config-colors(primary: c.accent, secondary: c.warm, neutral-lightest: c.paper,
-      neutral-darkest: c.ink, neutral-light: c.muted),
-    config-store(lab: c, dark: dark, fonts: fonts, progress: progress, numbers: numbers),
-    config-methods(init: styles, alert: utils.alert-with-primary-color,
-      cover: utils.alpha-changing-cover),
-    ..args,
+    config-page(
+      ..utils.page-args-from-aspect-ratio(aspect-ratio),
+      margin: content-margin,
+      footer-descent: footer-descent,
+      fill: colors.paper,
+      background: lab-frame(dark: dark),
+    ),
+    config-common(
+      slide-fn: slide,
+      new-section-slide-fn: auto-section,
+      receive-body-for-new-section-slide-fn: true,
+      zero-margin-footer: false,
+      notes-fn: themes.simple.notes,
+    ),
+    config-colors(
+      primary: colors.accent,
+      secondary: colors.warm,
+      neutral-lightest: colors.paper,
+      neutral-darkest: colors.ink,
+      neutral-light: colors.muted,
+    ),
+    config-store(lab: colors, dark: dark, fonts: fonts, progress: progress, numbers: numbers),
+    config-methods(init: styles, alert: utils.alert-with-primary-color, cover: utils.alpha-changing-cover),
+    ..configs,
   )
   body
 }

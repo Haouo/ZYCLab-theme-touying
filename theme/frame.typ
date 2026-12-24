@@ -1,35 +1,48 @@
-#import "design.typ": spacing-lg, spacing-xs, spacing-md
+#import "design.typ": palette, spacing-lg, spacing-xs, spacing-md
 
-// Paint only the page margins. The page fill remains visible through the
-// middle, including on focus and standout slides with their own fills.
-#let lab-frame(dark: false, panel: true) = block(width: 100%, height: 100%, layout(size => {
-  let (w, h) = (size.width, size.height)
-  let mint = if dark { rgb("#28564E") } else { rgb("#8DC0B1") }
-  let peach = if dark { rgb("#64483D") } else { rgb("#F3E0D2") }
-  let ink = if dark { rgb("#CAD9D6") } else { white }
-  let x = spacing-lg
-  let y = spacing-md
-  let a = w * 0.435
-  let b = w * 0.62
-  let strip = (p, q, t, b) => {
-    place(horizon + left, dy: (t + b - h) / 2, polygon(fill: mint, (0pt, 0pt), (p, 0pt), (q, b - t), (0pt, b - t)))
-    place(horizon + left, dx: p, dy: (t + b - h) / 2, polygon(fill: peach, (0pt, 0pt), (w - p, 0pt), (w - p, b - t), (q - p, b - t)))
-  }
-  if panel {
-    let dx = (b - a) * (y / h)
-    strip(a, a + dx, 0pt, y)
-    strip(b - dx, b, h - y, h)
-    for (side, fill) in ((left, mint), (right, peach)) {
-      place(side + horizon, rect(width: x, height: h - 2 * y, fill: fill))
+// Touying confines the page background to the slide half in second-screen
+// mode. Use a sized box and a top-left origin within that background region.
+#let lab-frame(dark: false, panel: true) = {
+  let colors = palette(dark)
+  box(width: 100%, height: 100%, align(top + left, layout(area => {
+    let (width, height) = (area.width, area.height)
+    let side-band = spacing-lg
+    let top-band = spacing-md
+    let cut-top = width * 0.435
+    let cut-bottom = width * 0.62
+    let band(cut-start, cut-end, y, thickness) = {
+      place(top + left, dy: y, polygon(fill: colors.mint,
+        (0pt, 0pt), (cut-start, 0pt), (cut-end, thickness), (0pt, thickness)))
+      place(top + left, dx: cut-start, dy: y, polygon(fill: colors.peach,
+        (0pt, 0pt), (width - cut-start, 0pt), (width - cut-start, thickness),
+        (cut-end - cut-start, thickness)))
     }
-  } else {
-    strip(a, b, 0pt, h)
-  }
-  let inset = spacing-xs
-  place(center + horizon, rect(width: w - 2 * inset, height: h - 2 * inset, stroke: 0.5pt + ink))
-  for side in (left, right) {
-    place(side + horizon, dx: if side == left { inset } else { -inset },
-      box(width: x / 2, height: x, clip: true,
-        align(side, circle(radius: x / 2, fill: ink))))
-  }
-}))
+
+    if panel {
+      // The top and bottom bands follow the same diagonal as the full cover.
+      let offset = (cut-bottom - cut-top) * (top-band / height)
+      band(cut-top, cut-top + offset, 0pt, top-band)
+      band(cut-bottom - offset, cut-bottom, height - top-band, top-band)
+      for (side, fill) in ((left, colors.mint), (right, colors.peach)) {
+        place(side + top, dy: top-band,
+          rect(width: side-band, height: height - 2 * top-band, fill: fill))
+      }
+    } else {
+      band(cut-top, cut-bottom, 0pt, height)
+    }
+
+    let inset = spacing-xs
+    place(center + top, dy: inset, rect(
+      width: width - 2 * inset, height: height - 2 * inset,
+      stroke: 0.5pt + colors.frame-line,
+    ))
+    for side in (left, right) {
+      place(side + top,
+        dy: (height - side-band) / 2,
+        dx: if side == left { inset } else { -inset },
+        box(width: side-band / 2, height: side-band, clip: true,
+          align(side, circle(radius: side-band / 2, fill: colors.frame-line))),
+      )
+    }
+  })))
+}
