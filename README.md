@@ -42,23 +42,23 @@ typst compile --root . tests/references.typ "$out/references.pdf"
 ## Author a deck
 
 ```typst
-#import "@preview/touying:0.8.1": *
-#import "../lib.typ": *
+#import "@preview/touying:0.8.1": config-info, pause, speaker-note
+#import "../lib.typ": components, slides, zyclab-theme
 
 #show: zyclab-theme.with(
   aspect-ratio: "16-9",
   progress: true,
   config-info(title: [Cell Painting], author: [ZYCLab]),
 )
-#title-slide()
+#slides.title()
 
 = Research questions
 == What changes after treatment?
-#question[Which features distinguish treated cells from controls?]
+#components.question[Which features distinguish treated cells from controls?]
 #pause
 #speaker-note[Ask about batch effects.]
 
-#slide(title: [Controls], source: [Lab protocol, 2026])[
+#slides.body(title: [Controls], source: [Lab protocol, 2026])[
   Include a vehicle control in each batch.
 ]
 ```
@@ -68,19 +68,26 @@ typst compile --root . tests/references.typ "$out/references.pdf"
 | Function | Use |
 | --- | --- |
 | `zyclab-theme(..)` | Set aspect ratio, dark mode, fonts, progress and numbers. Pass Touying config dictionaries after the theme defaults. |
-| `slide[...]` | Use `==` for heading-driven slides or set `title:` explicitly. Pass `config:`, `repeat:`, `composer:` and `setting:` through to the native slide renderer. |
-| `title-slide()`, `section-slide[..]`, `ending-slide()` | Unnumbered cover, divider and closing pages. A single `=` heading creates a divider. |
-| `figure-slide(fig, caption: ..)` | Give one graphic the body space left after the title. The graphic shrinks proportionally and the caption wraps at the normal caption size. |
-| `comparison-slide(a, b)`, `equation-slide(eq, terms: ..)` | Two equal composer columns or a centered equation with an optional definition callout. |
-| `panel(..)`, `panels(..)` | Arrange scientific visuals with optional tags and captions. Set the same positive `height:` on panels in a row to give them equal height budgets. |
-| `definitions(..)`, `callout[..]`, `finding[..]`, `question[..]`, `limitation[..]` | Format term–description pairs and callouts inside any slide. |
-| `references-slide(bibliography(...))` | Flow one native bibliography across slides at caption size. |
+| `slides.body[...]` | Use `==` for heading-driven slides or set `title:` explicitly. Pass `config:`, `repeat:`, `composer:` and `setting:` through to the native slide renderer. |
+| `slides.title()` | Unnumbered, left-aligned academic cover. Long titles wrap; the heading and spacing compact when needed to keep the cover on one page. |
+| `slides.section[..]`, `slides.ending()` | Unnumbered divider and closing pages. A single `=` heading creates a divider. |
+| `slides.figure(fig, caption: ..)` | Give one graphic the body space left after the title. The graphic shrinks proportionally and the caption wraps at the normal caption size. |
+| `slides.comparison(a, b)`, `slides.equation(eq, terms: ..)` | Two equal composer columns or a centered equation with an optional definition callout. |
+| `components.panel(..)`, `components.panels(..)` | Arrange scientific visuals with optional tags and captions. Set the same positive `height:` on panels in a row to give them equal height budgets. |
+| `components.definitions(..)` | Format term–description pairs. |
+| `components.callout[..]`, `components.finding[..]`, `components.question[..]`, `components.limitation[..]` | Add labeled callouts inside a slide. |
+| `slides.references(bibliography(...))` | Flow one native bibliography across slides at caption size. |
+
+Type `slides.` for layouts or `components.` for slide content to browse the
+available functions in Tinymist. Import these namespaces explicitly, since
+Touying also exports a module named `components`. Layouts and components are
+not exported as top-level functions.
 
 Construct images with `image(...)` at the call site so paths resolve from the
 deck. A bounded panel reserves caption space first and shrinks the graphic
 only when needed. Use `height: auto` for ordinary flow and to put reveal
 markers inside a panel. Animate a bounded panel as a unit, or place the
-graphic directly in `figure-slide` to let Touying parse the reveals before
+graphic directly in `slides.figure` to let Touying parse the reveals before
 fitting it. Supply plot colors for the chosen light or dark canvas.
 
 ### Sources, animation, notes and references
@@ -100,7 +107,7 @@ fitting it. Supply plot colors for the chosen light or dark canvas.
   and `config-common(handout: true)`. The other note positions are `top`,
   `bottom` and `left`. The notes view has its own page region. Standard
   audience output displays only the deck.
-- Add a single `#references-slide(bibliography("bib.yaml", title: none))`.
+- Add a single `#slides.references(bibliography("bib.yaml", title: none))`.
   Typst paginates the entries inside one logical references slide. Its first
   page has the heading, and Touying includes continuation pages in the slide
   count. Typst can break a long entry across pages. Use `library(yaml(...))`
@@ -131,9 +138,10 @@ submodule origin with the pinned commit. Git archives omit the submodule.
 
 ## Review map
 
-1. [lib.typ](lib.typ) exposes documented authoring functions and assembles
-   Touying configuration. Function docstrings use Typst markup and Tinymist's
-   parameter annotations.
+1. [lib.typ](lib.typ) assembles Touying configuration and exposes the
+   [slides](theme/slide-api.typ) and [components](theme/component-api.typ)
+   namespaces. Function docstrings use Typst markup and Tinymist's parameter
+   annotations.
 2. [theme/design.typ](theme/design.typ) owns the type scale, spacing and color
    tokens. [theme/frame.typ](theme/frame.typ) draws in slide coordinates, so the
    native notes region keeps its own appearance.

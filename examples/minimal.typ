@@ -1,10 +1,10 @@
-#import "@preview/touying:0.8.1": *
-#import "../lib.typ": *
+#import "@preview/touying:0.8.1": config-info, pause
+#import "../lib.typ": components, slides, zyclab-theme
 #show: zyclab-theme.with(config-info(title: [Cell Painting], author: [ZYCLab]))
-#title-slide()
+#slides.title()
 = Research questions
 == What changes after treatment?
-#question[Which features distinguish treated cells from controls?]
+#components.question[Which features distinguish treated cells from controls?]
 #pause
-#limitation[The same compound can look different across batches.]
-#ending-slide()
+#components.limitation[The same compound can look different across batches.]
+#slides.ending()

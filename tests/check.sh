@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-out=$(mktemp -d)
+out=$(mktemp -d "${TMPDIR:-/tmp}/zyclab-touying.XXXXXXXX")
 trap 'rm -rf "$out"' EXIT
 
 compile() {
@@ -89,15 +89,30 @@ for side in top bottom left right; do
   has_color "notes-$side" '#6f1a34'
 done
 
+# A long real-world title, metadata and extra content must all stay on the cover.
+for ratio in 16-9 4-3; do
+  compile --input "ratio=$ratio" tests/cover.typ "$out/cover-$ratio-{p}.svg"
+  page_count "cover-$ratio" 1
+  has_color "cover-$ratio-1" '#b32852'
+  has_color "cover-$ratio-1" '#4c678a'
+  has_color "cover-$ratio-1" '#5637af'
+done
+compile --input graphic=true tests/cover.typ "$out/graphic-cover-{p}.svg"
+page_count graphic-cover 1
+has_color graphic-cover-1 '#488e73'
+has_color graphic-cover-1 '#4c678a'
+has_color graphic-cover-1 '#5637af'
+lacks_color graphic-cover-1 '#b32852'
+
 # Pagination is intentional here, even with nonbreakable ordinary slides.
 compile tests/references.typ "$out/references-{p}.svg"
 page_count references 4
 
 compile - "$out/overflow.pdf" 2>"$out/diagnostic" <<'TYP'
-#import "lib.typ": slide, zyclab-theme
+#import "lib.typ": slides, zyclab-theme
 #import "@preview/touying:0.8.1": config-common
 #show: zyclab-theme.with()
-#slide(config: config-common(breakable: false))[
+#slides.body(config: config-common(breakable: false))[
   #rect(width: 80pt, height: 750pt)
 ]
 TYP
@@ -107,19 +122,33 @@ grep -Fq 'detecting slide content overflow' "$out/diagnostic" || {
 }
 
 reject 'Footer source does not fit' <<'TYP'
-#import "lib.typ": slide, zyclab-theme
+#import "lib.typ": slides, zyclab-theme
 #show: zyclab-theme.with()
-#slide(source: [One \ Two \ Three \ Four \ Five])[Body]
+#slides.body(source: [One \ Two \ Three \ Four \ Five])[Body]
+TYP
+
+reject 'Title slide content does not fit' <<'TYP'
+#import "lib.typ": slides, zyclab-theme
+#show: zyclab-theme.with()
+#slides.title(extra: rect(width: 80pt, height: 750pt))
+TYP
+
+reject 'unresolved import' <<'TYP'
+#import "lib.typ": title-slide
+TYP
+
+reject 'unresolved import' <<'TYP'
+#import "lib.typ": panel
 TYP
 
 reject 'Panel height must be auto or a positive length' <<'TYP'
-#import "lib.typ": panel
-#panel([Image], height: 0pt)
+#import "lib.typ": components
+#components.panel([Image], height: 0pt)
 TYP
 
 reject 'must be a (term, description) pair' <<'TYP'
-#import "lib.typ": definitions
-#definitions(([Term],))
+#import "lib.typ": components
+#components.definitions(([Term],))
 TYP
 
-echo 'Examples, reveals, handout, layouts, notes, references and diagnostics passed.'
+echo 'Examples, reveals, handout, layouts, covers, notes, references and diagnostics passed.'

@@ -9,6 +9,6 @@
   "  author: Example, Alex\n  date: 2020\n"
 )).join()
 
-#slide(title: [Citation links to the bibliography])[See @paper39.]
-#references-slide(bibliography(bytes(records), title: none, style: "ieee", full: true))
-#ending-slide()
+#slides.body(title: [Citation links to the bibliography])[See @paper39.]
+#slides.references(bibliography(bytes(records), title: none, style: "ieee", full: true))
+#slides.ending()

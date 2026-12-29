@@ -1,5 +1,5 @@
-#import "@preview/touying:0.8.1": *
-#import "../lib.typ": *
+#import "@preview/touying:0.8.1": config-info, pause
+#import "../lib.typ": components, slides, zyclab-theme
 #import "../lit-manage/lib.typ": library
 #let (title, short, register, ..) = library(yaml("bib.yaml"))
 #let paper = <chang>
@@ -10,7 +10,7 @@
   config-info(title: title(paper), subtitle: short(paper),
     author: [ZYCLab · Journal Club], institution: [Illustrative paper and data]),
 )
-#title-slide()
+#slides.title()
 
 #let sample(values) = grid(
   columns: (auto,) * 4, gutter: 12pt,
@@ -18,27 +18,27 @@
 )
 #let a = sample((42, 38, 40, 40, 42, 38, 40, 40))
 #let b = sample((70, 10, 70, 10, 70, 10, 70, 10))
-#section-slide(graphic: b)[Beyond the mean]
+#slides.section(graphic: b)[Beyond the mean]
 
-#comparison-slide(
-  panel(a, tag: [A], caption: [Control]),
-  panel(b, tag: [B], caption: [Treatment]),
+#slides.comparison(
+  components.panel(a, tag: [A], caption: [Control]),
+  components.panel(b, tag: [B], caption: [Treatment]),
   title: [Two wells with the same mean intensity],
   source: [#register(paper)#short(paper) · simulated data],
 )
 
-#equation-slide(
+#slides.equation(
   $ s^2 = 1/(n - 1) sum_(i=1)^n (x_i - overline(x))^2 $,
   title: [How much do the cells vary within a well?],
-  terms: definitions(($n$, [Number of cells]), ($x_i$, [Intensity of cell $i$]),
+  terms: components.definitions(($n$, [Number of cells]), ($x_i$, [Intensity of cell $i$]),
     ($overline(x)$, [Mean intensity in the well])),
 )
 
-#slide(title: [What does a larger variance tell us?])[
-  #finding[The treated well has a wider spread in this example.]
+#slides.body(title: [What does a larger variance tell us?])[
+  #components.finding[The treated well has a wider spread in this example.]
   #pause
-  #limitation[Variance alone cannot distinguish two subpopulations from a single broad distribution.]
+  #components.limitation[Variance alone cannot distinguish two subpopulations from a single broad distribution.]
 ]
 
-#references-slide(bibliography("bib.yaml", title: none))
-#ending-slide(title: [Discussion], subtitle: [Which feature would you test next?])
+#slides.references(bibliography("bib.yaml", title: none))
+#slides.ending(title: [Discussion], subtitle: [Which feature would you test next?])

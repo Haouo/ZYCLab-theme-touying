@@ -1,5 +1,5 @@
 #import "@preview/touying:0.8.1": config-common, config-page, touying-slide, touying-slide-wrapper, utils
-#import "design.typ": cover-margin, golden, size, spacing-lg, spacing-md, spacing-xs
+#import "design.typ": cover-margin, golden, margin as body-margin, size, spacing-lg, spacing-md, spacing-xs
 #import "components.typ": callout, fit-panel, panel-caption
 #import "frame.typ": lab-frame
 #import "footer.typ": slide-footer
@@ -24,14 +24,12 @@
         place(hide(heading(level: self.slide-level, outlined: false, bookmarked: false, title)))
         title
       }
-      block(width: 100%, below: spacing-md,
-        text(size.heading, weight: "semibold", heading-text))
+      block(width: 100%, below: spacing-md, text(size.heading, weight: "semibold", heading-text))
     }
     layout-body(title-block, setting(body))
   }
   let self = utils.merge-dicts(self, config-page(footer: slide-footer.with(source)))
-  touying-slide(self: self, config: config, repeat: repeat,
-    setting: render, composer: composer, ..bodies)
+  touying-slide(self: self, config: config, repeat: repeat, setting: render, composer: composer, ..bodies)
 })
 
 /// Render a slide from one or more original bodies. Touying parses each
@@ -64,55 +62,123 @@
 )
 
 // Only covers, dividers and closing slides opt out of normal numbering.
-#let _cover(render, body, config, closing: false) = touying-slide-wrapper(self => {
-  let self = utils.merge-dicts(self, config-common(freeze-slide-counter: true),
-    config-page(header: none, footer: none, margin: cover-margin,
-      ..(if closing { (background: lab-frame(dark: self.store.dark, panel: false),) } else { (:) })))
-  touying-slide(self: self, config: config, setting: it => {
-    set align(center)
-    v(golden * 1fr)
-    render(self, it)
-    v(1fr)
-  }, body)
+#let _cover-state(self, margin: cover-margin, closing: false) = utils.merge-dicts(
+  self,
+  config-common(freeze-slide-counter: true),
+  config-page(
+    header: none,
+    footer: none,
+    margin: margin,
+    ..(if closing { (background: lab-frame(dark: self.store.dark, panel: false)) } else { (:) }),
+  ),
+)
+
+#let _cover(render, body, config, margin: cover-margin, closing: false) = touying-slide-wrapper(self => {
+  let self = _cover-state(self, margin: margin, closing: closing)
+  touying-slide(
+    self: self,
+    config: config,
+    setting: it => {
+      set align(center)
+      v(golden * 1fr)
+      render(self, it)
+      v(1fr)
+    },
+    body,
+  )
 })
 
-/// Render an unnumbered cover using Touying's document information.
+/// Render a single unnumbered, left-aligned cover using Touying's document information.
 /// - graphic (none, content): Visual to use in place of the title and subtitle.
 /// - config (dictionary): Per-slide Touying configuration.
 /// - extra (none, content): Additional content below the cover information.
 /// -> content
-#let title-slide(graphic: none, config: (:), extra: none) = _cover((self, it) => {
+#let title-slide(graphic: none, config: (:), extra: none) = touying-slide-wrapper(self => {
+  let self = _cover-state(self, margin: (x: cover-margin, y: 32pt))
   let info = self.info
   let c = self.store.lab
-  if graphic == none {
-    text(size.title, weight: "semibold", info.title)
-    if info.subtitle != none { v(spacing-xs); text(size.subtitle, fill: c.muted, info.subtitle) }
-  } else { graphic }
-  v(spacing-lg)
-  line(length: 56pt, stroke: 2pt + c.accent)
-  v(spacing-md)
-  info.author
-  set text(size.caption, fill: c.muted)
-  if info.institution != none { v(spacing-xs); info.institution }
-  if info.date != none {
-    v(spacing-xs)
-    if type(info.date) == datetime { info.date.display("[year]-[month]-[day]") } else { info.date }
-  }
-  it
-}, [#extra], config)
 
-/// Render an unnumbered section divider.
+  // The left-aligned hierarchy and full-width rule follow Calmly's Moloch cover.
+  let cover(it, scale) = {
+    set par(leading: 0.45em)
+    if graphic == none {
+      text(size.title * scale, weight: "semibold", info.title)
+      if info.subtitle != none {
+        v(spacing-xs * scale)
+        text(size.subtitle, fill: c.muted, info.subtitle)
+      }
+    } else { graphic }
+    v(spacing-md * scale)
+    line(length: 100%, stroke: 1pt + c.accent)
+    v(spacing-md * scale)
+    if info.author != none {
+      text(size.body, weight: "medium", info.author)
+    }
+    set text(size.caption, fill: c.muted)
+    if info.institution != none {
+      v(spacing-xs * scale)
+      info.institution
+    }
+    if info.date != none {
+      v(spacing-xs * scale)
+      if type(info.date) == datetime { info.date.display("[weekday], [year]-[month]-[day]") } else { info.date }
+    }
+    if extra != none {
+      v(spacing-md * scale)
+      it
+    }
+  }
+
+  touying-slide(
+    self: self,
+    config: config,
+    setting: it => layout(area => {
+      // Keep metadata at its normal size. Compact the heading and gaps before
+      // rejecting a cover that cannot fit, rather than paginating or clipping.
+      for scale in (1, 0.9, 0.8) {
+        let candidate = cover(it, scale)
+        if std.measure(width: area.width, candidate).height <= area.height {
+          return block(
+            width: 100%,
+            height: 100%,
+            above: 0pt,
+            below: 0pt,
+            align(left + horizon, candidate),
+          )
+        }
+      }
+      panic("Title slide content does not fit. Shorten the title or extra content, or supply a smaller graphic.")
+    }),
+    [#extra],
+  )
+})
+
+/// Render an unnumbered section divider with a left-aligned, underlined title.
 /// - body (content): Section title or divider content.
 /// - graphic (none, content): Optional visual in a narrower column beside the title.
 /// - config (dictionary): Per-slide Touying configuration.
 /// -> content
-#let section-slide(body, graphic: none, config: (:)) = _cover((self, it) => {
-  let title = text(size.title, weight: "semibold", it)
-  if graphic == none { title } else {
-    grid(columns: (golden * 1fr, 1fr), gutter: spacing-lg,
-      align(left + horizon, title), align(center + horizon, graphic))
-  }
-}, body, config)
+#let section-slide(body, graphic: none, config: (:)) = _cover(
+  (self, it) => {
+    set align(left)
+    let title = underline(
+      stroke: 1pt + self.store.lab.accent,
+      offset: 9pt,
+      evade: false,
+      text(size.title, weight: "semibold", it),
+    )
+    if graphic == none { title } else {
+      grid(
+        columns: (golden * 1fr, 1fr),
+        gutter: spacing-lg,
+        align(left + horizon, title), align(center + horizon, graphic),
+      )
+    }
+  },
+  body,
+  config,
+  margin: (x: body-margin, y: cover-margin),
+)
 
 #let auto-section(config: (:), body) = section-slide(config: config)[
   #utils.display-current-heading(level: 1)
@@ -124,10 +190,18 @@
 /// - subtitle (none, content): Additional line below the message.
 /// - config (dictionary): Per-slide Touying configuration.
 /// -> content
-#let ending-slide(title: [THANKS], subtitle: none, config: (:)) = _cover((self, it) => {
-  text(size.display, weight: "semibold", it)
-  if subtitle != none { v(spacing-md); subtitle }
-}, title, config, closing: true)
+#let ending-slide(title: [THANKS], subtitle: none, config: (:)) = _cover(
+  (self, it) => {
+    text(size.display, weight: "semibold", it)
+    if subtitle != none {
+      v(spacing-md)
+      subtitle
+    }
+  },
+  title,
+  config,
+  closing: true,
+)
 
 /// Fit a graphic and caption into the remaining body area after the title.
 /// - fig (content, function): Image, plot, or composed graphic body.
@@ -142,8 +216,10 @@
     }
     let panel-height = area.height - heading-height
     assert(panel-height > 0pt, message: "Figure title leaves no room for the panel.")
-    let panel = block(width: area.width, height: panel-height, above: 0pt, below: 0pt,
-      align(center + horizon, fit-panel(graphic, panel-caption(none, caption))))
+    let panel = block(width: area.width, height: panel-height, above: 0pt, below: 0pt, align(
+      center + horizon,
+      fit-panel(graphic, panel-caption(none, caption)),
+    ))
     if heading == none { panel } else { stack(spacing: spacing-md, heading, panel) }
   })
   _slide(figure-layout, title: title, ..args, fig)
@@ -195,5 +271,6 @@
   title: title,
   config: utils.merge-dicts(config-common(breakable: true), config),
   setting: it => text(size.caption, it),
-  ..args, body,
+  ..args,
+  body,
 )
