@@ -35,14 +35,26 @@ Start Docker (or a Docker-compatible runtime), then run the same lint job as
 GitHub Actions from the repository root:
 
 ```sh
-act pull_request -j lint
+act pull_request
 ```
 
-On Apple Silicon, add `--container-architecture linux/amd64` if you want to
-match the architecture of the hosted runner. `act` uses a container image, not
-an exact copy of the GitHub-hosted VM. The
+[`.actrc`](.actrc) pins the local runner image to `act-24.04`: `act-latest`
+ships a `tail` that can fail to keep the container alive under rootless Podman.
+This does not change the hosted GitHub Actions runner. On Apple Silicon, add
+`--container-architecture linux/amd64` only if you want to test that architecture. The
 [workflow](.github/workflows/lint.yml) checks formatting and diagnostics for
 tracked `.typ` files; it does not run visual layout regressions.
+
+To run that same job before committing changes to Typst sources or their lint
+inputs, enable the repository hook once per clone:
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+Stage the lint inputs before committing. The hook rejects unstaged changes to
+those inputs because `act` reads the working tree, not the staged snapshot.
+Commits that only change documentation do not need `act` or Docker.
 
 ## Author a deck
 

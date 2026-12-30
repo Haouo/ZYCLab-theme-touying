@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+set -- '*.typ' theme/ examples/ lit-manage .gitmodules .actrc .github/workflows/lint.yml
+
+if git diff --cached --quiet --ignore-submodules=none -- "$@"; then
+  exit 0
+fi
+
+# act copies the worktree, so do not lint a version different from the commit.
+if ! git diff --quiet --ignore-submodules=none -- "$@"; then
+  printf '%s\n' 'Stage or set aside unstaged changes to the Typst lint inputs before committing.' >&2
+  exit 1
+fi
+untracked=$(git ls-files --others --exclude-standard -- "$@")
+if [ -n "$untracked" ]; then
+  printf '%s\n' 'Stage or move these untracked Typst lint inputs before committing:' "$untracked" >&2
+  exit 1
+fi
+
+if ! command -v act >/dev/null 2>&1; then
+  printf '%s\n' 'Install act and start Docker to run the Typst pre-commit lint.' >&2
+  exit 1
+fi
+
+exec act pull_request -j lint
