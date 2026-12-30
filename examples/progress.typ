@@ -2,8 +2,12 @@
 #import "../lib.typ": components, slides, zyclab-theme
 
 #show: zyclab-theme.with(
-  config-info(title: [資料整合進度], subtitle: [Fish acute toxicity],
-    author: [ZYCLab], date: datetime.today()),
+  config-info(
+    title: [資料整合進度],
+    subtitle: [Fish acute toxicity],
+    author: [ZYCLab],
+    date: datetime.today(),
+  ),
   config-common(
     handout: "handout" in sys.inputs,
     show-notes-on-second-screen: if "notes" in sys.inputs { right } else { none },
@@ -23,8 +27,16 @@
 #speaker-note[請組員分享一組疑似重複的紀錄。]
 
 #slides.figure(
-  grid(columns: (auto, auto, auto, auto, auto), gutter: 12pt, align: horizon,
-    components.callout[Raw records], [→], components.callout[Unit checks], [→], components.callout[Review queue]),
+  grid(
+    columns: (auto, auto, auto, auto, auto),
+    gutter: 12pt,
+    align: horizon,
+    components.callout[Raw records],
+    [→],
+    components.callout[Unit checks],
+    [→],
+    components.callout[Review queue],
+  ),
   title: [保留原始紀錄，另外儲存每次轉換的依據],
   caption: [Proposed review workflow],
 )

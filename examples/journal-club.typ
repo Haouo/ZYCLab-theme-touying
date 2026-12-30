@@ -7,8 +7,12 @@
   dark: "dark" in sys.inputs,
   aspect-ratio: sys.inputs.at("ratio", default: "16-9"),
   progress: true,
-  config-info(title: title(paper), subtitle: short(paper),
-    author: [ZYCLab · Journal Club], institution: [Illustrative paper and data]),
+  config-info(
+    title: title(paper),
+    subtitle: short(paper),
+    author: [ZYCLab · Journal Club],
+    institution: [Illustrative paper and data],
+  ),
 )
 #slides.title()
 
@@ -30,8 +34,11 @@
 #slides.equation(
   $ s^2 = 1/(n - 1) sum_(i=1)^n (x_i - overline(x))^2 $,
   title: [How much do the cells vary within a well?],
-  terms: components.definitions(($n$, [Number of cells]), ($x_i$, [Intensity of cell $i$]),
-    ($overline(x)$, [Mean intensity in the well])),
+  terms: components.definitions(
+    ($n$, [Number of cells]),
+    ($x_i$, [Intensity of cell $i$]),
+    ($overline(x)$, [Mean intensity in the well]),
+  ),
 )
 
 #slides.body(title: [What does a larger variance tell us?])[

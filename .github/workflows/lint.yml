@@ -1,0 +1,88 @@
+name: Lint Typst
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          # The Journal Club example imports lit-manage.
+          submodules: true
+          persist-credentials: false
+
+      - name: Install pinned Tinymist and Typstyle
+        shell: bash
+        run: |
+          case "$(uname -m)" in
+            x86_64)
+              target=x86_64-unknown-linux-gnu
+              tinymist_sha=579f2c647097190906b0bc2a4b6b118331bf461addcb644676fc1d6e0571f7c6
+              typstyle_sha=ac2069671cb114aa23fa922f7aca3344b5e982cdf97b78d8b577afc47ebe23c1
+              ;;
+            aarch64)
+              target=aarch64-unknown-linux-gnu
+              tinymist_sha=c08dae2d3eb82259e110024083a45e56e8535abe02603ad5414a30b0acb4f597
+              typstyle_sha=c46356b416adacba3d5860f2bd17858204bf62e26ba52fbdb81e811079871f4e
+              ;;
+            *)
+              echo "Unsupported Linux architecture: $(uname -m)" >&2
+              exit 1
+              ;;
+          esac
+
+          bin="$RUNNER_TEMP/typst-lint"
+          mkdir -p "$bin"
+          cd "$bin"
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            "https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-$target.tar.gz" \
+            --output tinymist.tar.gz
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            "https://github.com/typstyle-rs/typstyle/releases/download/v0.15.4/typstyle-$target" \
+            --output typstyle
+          printf '%s  %s\n' "$tinymist_sha" tinymist.tar.gz "$typstyle_sha" typstyle | sha256sum --check
+          tar --extract --gzip --file tinymist.tar.gz --strip-components=1 "tinymist-$target/tinymist"
+          chmod +x tinymist typstyle
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Lint tracked Typst sources
+        shell: bash
+        run: |
+          files=()
+          while IFS= read -r -d '' file; do
+            files+=("./$file")
+          done < <(git ls-files -z -- '*.typ')
+
+          status=0
+          if ! typstyle --line-width 100 --check "${files[@]}"; then
+            status=1
+          fi
+
+          for file in "${files[@]}"; do
+            if diagnostics=$(tinymist --log-filter 'error,tinymist_query::syntax::expr=error' \
+              lint --root . --diagnostic-format short "$file" 2>&1); then
+              continue
+            else
+              lint_status=$?
+            fi
+
+            # Match the package checker's font exception without ignoring other warnings.
+            if [[ $lint_status == 1 && -n $diagnostics ]] &&
+              ! grep -qvE '^.+:[0-9]+:[0-9]+: warning: unknown font family: .+$' <<< "$diagnostics"; then
+              continue
+            fi
+
+            printf 'Lint failed for %s (exit %s)\n%s\n' "$file" "$lint_status" "$diagnostics" >&2
+            status=1
+          done
+
+          exit "$status"

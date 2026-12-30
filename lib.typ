@@ -22,7 +22,8 @@
   body,
 ) = {
   import "@preview/touying:0.8.1": (
-    config-colors, config-common, config-methods, config-page, config-store, themes, touying-slides, utils,
+    config-colors, config-common, config-methods, config-page, config-store, themes, touying-slides,
+    utils,
   )
   import "theme/design.typ": content-margin, footer-descent, palette, styles
   import "theme/frame.typ": lab-frame
@@ -52,7 +53,11 @@
       neutral-light: colors.muted,
     ),
     config-store(lab: colors, dark: dark, fonts: fonts, progress: progress, numbers: numbers),
-    config-methods(init: styles, alert: utils.alert-with-primary-color, cover: utils.alpha-changing-cover),
+    config-methods(
+      init: styles,
+      alert: utils.alert-with-primary-color,
+      cover: utils.alpha-changing-cover,
+    ),
     ..configs,
   )
   body

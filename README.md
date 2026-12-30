@@ -5,7 +5,7 @@ white canvas and the lab's mint and peach diagonal frame. The typography and
 golden-ratio composition are adapted from Calmly-Touying under the notice in
 [LICENSE.calmly](LICENSE.calmly).
 
-## Compile and test
+## Compile examples
 
 Run from the theme root with Typst 0.15.1. Touying is resolved from Typst
 Universe on the first build if it is absent from the package cache. The theme
@@ -16,28 +16,33 @@ defaults to Inter with PingFang TC as the CJK fallback. Set
 typst compile --root . examples/minimal.typ examples/minimal.pdf
 typst compile --root . examples/journal-club.typ examples/journal-club.pdf
 typst compile --root . examples/progress.typ examples/progress.pdf
-
-(cd lit-manage && ./tests/check.sh)
-./tests/check.sh
 ```
 
 The minimal and progress decks can compile without the optional `lit-manage`
-checkout. The journal club deck uses its Hayagriva metadata helpers. The theme
-test script uses temporary outputs and checks rendered reveal markers, normal
-and handout page counts, local config, four notes orientations, reference
-continuations, and expected diagnostics. For visual review, render the fixtures
-or examples to temporary PDFs.
+checkout. The journal club deck uses its Hayagriva metadata helpers. For visual
+review, render examples to temporary PDFs.
 
 ```sh
 out=$(mktemp -d)
 typst compile --root . --input dark=1 --input ratio=4-3 examples/journal-club.typ "$out/dark.pdf"
 typst compile --root . --input notes=true examples/progress.typ "$out/speaker-notes.pdf"
 typst compile --root . --input handout=1 examples/progress.typ "$out/handout.pdf"
-typst compile --root . tests/layout.typ "$out/layout.pdf"
-typst compile --root . --input dark=1 --input ratio=16-9 tests/layout.typ "$out/layout-dark.pdf"
-typst compile --root . --input notes=right tests/layout.typ "$out/layout-notes.pdf"
-typst compile --root . tests/references.typ "$out/references.pdf"
 ```
+
+## Run GitHub Actions locally
+
+Start Docker (or a Docker-compatible runtime), then run the same lint job as
+GitHub Actions from the repository root:
+
+```sh
+act pull_request -j lint
+```
+
+On Apple Silicon, add `--container-architecture linux/amd64` if you want to
+match the architecture of the hosted runner. `act` uses a container image, not
+an exact copy of the GitHub-hosted VM. The
+[workflow](.github/workflows/lint.yml) checks formatting and diagnostics for
+tracked `.typ` files; it does not run visual layout regressions.
 
 ## Author a deck
 
@@ -149,5 +154,5 @@ submodule origin with the pinned commit. Git archives omit the submodule.
    then renders the title and composed body through `setting`.
    [theme/footer.typ](theme/footer.typ) handles the attribution and counters.
 4. [theme/components.typ](theme/components.typ) owns callouts, definition
-   grids and figure sizing. [tests/check.sh](tests/check.sh) exercises the
-   public imports and fixtures.
+   grids and figure sizing. [The lint workflow](.github/workflows/lint.yml)
+   checks the Typst sources, including the examples.

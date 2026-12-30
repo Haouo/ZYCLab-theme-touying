@@ -1,4 +1,4 @@
-#import "design.typ": callout-colors, size, spacing-xs, spacing-md
+#import "design.typ": callout-colors, size, spacing-md, spacing-xs
 
 /// Place a full-width callout in the current flow.
 /// - body (content): Callout contents, including Touying reveals in a slide.
@@ -35,7 +35,9 @@
 /// - color (auto, color): Accent for the rule and background tint.
 /// -> content
 #let question(body, title: [Question], color: callout-colors.question) = callout(
-  body, title: title, color: color,
+  body,
+  title: title,
+  color: color,
 )
 
 /// Mark a limitation with a warm-accented callout.
@@ -44,7 +46,9 @@
 /// - color (auto, color): Accent for the rule and background tint.
 /// -> content
 #let limitation(body, title: [Limitation], color: callout-colors.limitation) = callout(
-  body, title: title, color: color,
+  body,
+  title: title,
+  color: color,
 )
 
 #let panel-caption(tag, caption) = {
@@ -60,19 +64,29 @@
 // the graphic. Keep an explicit canvas width so relative-sized elements
 // resolve before scaling; fixed-size visuals can use a wider canvas.
 #let fit-panel(body, caption) = layout(area => {
-  let caption-height = if caption == none { 0pt } else {
+  let caption-height = if caption == none {
+    0pt
+  } else {
     measure(width: area.width, caption).height + spacing-xs
   }
   let graphic-height = area.height - caption-height
-  assert(graphic-height > 0pt,
-    message: "Panel caption needs " + repr(caption-height) + " of the available " +
-      repr(area.height) + ". Increase the panel height, shorten the caption, or use a separate slide.")
+  assert(
+    graphic-height > 0pt,
+    message: "Panel caption needs "
+      + repr(caption-height)
+      + " of the available "
+      + repr(area.height)
+      + ". Increase the panel height, shorten the caption, or use a separate slide.",
+  )
 
   let canvas-width = calc.max(area.width, measure(body).width)
   let graphic = box(width: canvas-width, align(center, body))
   let height = measure(graphic).height
-  let ratio = calc.min(100%, area.width / canvas-width * 100%,
-    if height == 0pt { 100% } else { graphic-height / height * 100% })
+  let ratio = calc.min(100%, area.width / canvas-width * 100%, if height == 0pt {
+    100%
+  } else {
+    graphic-height / height * 100%
+  })
   let visual = align(center, scale(x: ratio, y: ratio, reflow: true, graphic))
   block(width: area.width, above: 0pt, below: 0pt, stack(
     spacing: spacing-xs,
@@ -92,14 +106,18 @@
 #let panel(body, tag: none, caption: none, height: auto) = {
   let caption = panel-caption(tag, caption)
   if height != auto {
-    assert(type(height) == length and height > 0pt,
-      message: "Panel height must be auto or a positive length.")
-    return block(width: 100%, height: height,
-      align(horizon, fit-panel(body, caption)))
+    assert(
+      type(height) == length and height > 0pt,
+      message: "Panel height must be auto or a positive length.",
+    )
+    return block(width: 100%, height: height, align(horizon, fit-panel(body, caption)))
   }
   block(width: 100%)[
     #align(center, body)
-    #if caption != none { v(spacing-xs); caption }
+    #if caption != none {
+      v(spacing-xs)
+      caption
+    }
   ]
 }
 
@@ -120,11 +138,17 @@
 /// - pairs (arguments): Positional two-item arrays, for example `($n$, [Sample size])`.
 /// -> content
 #let definitions(..pairs) = {
-  let cells = pairs.pos().enumerate().map(((index, pair)) => {
-    assert(type(pair) == array and pair.len() == 2,
-      message: "Definition " + str(index + 1) + " must be a (term, description) pair.")
-    pair
-  }).flatten()
+  let cells = pairs
+    .pos()
+    .enumerate()
+    .map(((index, pair)) => {
+      assert(
+        type(pair) == array and pair.len() == 2,
+        message: "Definition " + str(index + 1) + " must be a (term, description) pair.",
+      )
+      pair
+    })
+    .flatten()
   set text(size.small)
   grid(columns: (auto, 1fr), gutter: spacing-md, ..cells)
 }

@@ -1,5 +1,9 @@
-#import "@preview/touying:0.8.1": config-common, config-page, touying-slide, touying-slide-wrapper, utils
-#import "design.typ": cover-margin, golden, margin as body-margin, size, spacing-lg, spacing-md, spacing-xs
+#import "@preview/touying:0.8.1": (
+  config-common, config-page, touying-slide, touying-slide-wrapper, utils,
+)
+#import "design.typ": (
+  cover-margin, golden, margin as body-margin, size, spacing-lg, spacing-md, spacing-xs,
+)
 #import "components.typ": callout, fit-panel, panel-caption
 #import "frame.typ": lab-frame
 #import "footer.typ": slide-footer
@@ -29,7 +33,14 @@
     layout-body(title-block, setting(body))
   }
   let self = utils.merge-dicts(self, config-page(footer: slide-footer.with(source)))
-  touying-slide(self: self, config: config, repeat: repeat, setting: render, composer: composer, ..bodies)
+  touying-slide(
+    self: self,
+    config: config,
+    repeat: repeat,
+    setting: render,
+    composer: composer,
+    ..bodies,
+  )
 })
 
 /// Render a slide from one or more original bodies. Touying parses each
@@ -73,20 +84,22 @@
   ),
 )
 
-#let _cover(render, body, config, margin: cover-margin, closing: false) = touying-slide-wrapper(self => {
-  let self = _cover-state(self, margin: margin, closing: closing)
-  touying-slide(
-    self: self,
-    config: config,
-    setting: it => {
-      set align(center)
-      v(golden * 1fr)
-      render(self, it)
-      v(1fr)
-    },
-    body,
-  )
-})
+#let _cover(render, body, config, margin: cover-margin, closing: false) = touying-slide-wrapper(
+  self => {
+    let self = _cover-state(self, margin: margin, closing: closing)
+    touying-slide(
+      self: self,
+      config: config,
+      setting: it => {
+        set align(center)
+        v(golden * 1fr)
+        render(self, it)
+        v(1fr)
+      },
+      body,
+    )
+  },
+)
 
 /// Render a single unnumbered, left-aligned cover using Touying's document information.
 /// - graphic (none, content): Visual to use in place of the title and subtitle.
@@ -107,7 +120,9 @@
         v(spacing-xs * scale)
         text(size.subtitle, fill: c.muted, info.subtitle)
       }
-    } else { graphic }
+    } else {
+      graphic
+    }
     v(spacing-md * scale)
     line(length: 100%, stroke: 1pt + c.accent)
     v(spacing-md * scale)
@@ -121,7 +136,11 @@
     }
     if info.date != none {
       v(spacing-xs * scale)
-      if type(info.date) == datetime { info.date.display("[weekday], [year]-[month]-[day]") } else { info.date }
+      if type(info.date) == datetime {
+        info.date.display("[weekday], [year]-[month]-[day]")
+      } else {
+        info.date
+      }
     }
     if extra != none {
       v(spacing-md * scale)
@@ -147,7 +166,9 @@
           )
         }
       }
-      panic("Title slide content does not fit. Shorten the title or extra content, or supply a smaller graphic.")
+      panic(
+        "Title slide content does not fit. Shorten the title or extra content, or supply a smaller graphic.",
+      )
     }),
     [#extra],
   )
@@ -167,7 +188,9 @@
       evade: false,
       text(size.title, weight: "semibold", it),
     )
-    if graphic == none { title } else {
+    if graphic == none {
+      title
+    } else {
       grid(
         columns: (golden * 1fr, 1fr),
         gutter: spacing-lg,
@@ -211,7 +234,9 @@
 /// -> content
 #let figure-slide(fig, title: none, caption: none, ..args) = {
   let figure-layout(heading, graphic) = layout(area => {
-    let heading-height = if heading == none { 0pt } else {
+    let heading-height = if heading == none {
+      0pt
+    } else {
       std.measure(width: area.width, heading).height + spacing-md
     }
     let panel-height = area.height - heading-height
